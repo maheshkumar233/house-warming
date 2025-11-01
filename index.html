@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aarambha - Our New Home</title>
+    <!-- Load AOS (Animate On Scroll) CSS --><link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <!-- Load Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom styling and configuration --><script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'marigold': '#FFD700',
+                        'deep-red': '#8B0000',
+                        'saffron': '#FF9933',
+                        'cream': '#FFFDD0',
+                        'temple-gold': '#B8860B',
+                        'ochre': '#CC7722',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'], 
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap');
+        
+        /* === STANDARD VERTICAL SCROLLING === */
+        body {
+            overflow-x: hidden; /* Prevent horizontal scrolling */
+            overflow-y: auto; /* Allow standard vertical scrolling */
+            height: auto; /* Allow body height to grow */
+            margin: 0;
+            padding: 0;
+        }
+
+        #page-wrapper {
+            display: block; /* Stack sections vertically */
+            transform: none !important; /* Ensure no residual transform property */
+        }
+        
+        /* Each section flows naturally, with padding for visual separation */
+        section {
+            width: 100%;
+            min-height: 100vh; /* Keeps the first section full height */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 4rem 1rem; /* Added padding for space */
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        /* Adjust subsequent sections to allow content to dictate height */
+        #details, #thankyou {
+            min-height: auto; 
+            padding-top: 4rem; 
+            padding-bottom: 4rem; 
+        }
+        
+        /* Hero specific styling */
+        .hero-background {
+            background-image: linear-gradient(to top, rgba(255, 255, 255, 0.8), rgba(255, 240, 200, 0.6)), 
+                              url('https://placehold.co/1920x1080/FFF8DC/FFD700?text=TRADITIONAL+PATTERNS');
+            background-position: center;
+            background-size: cover;
+        }
+
+        /* Decorative line */
+        .decorative-line {
+            height: 2px;
+            background: linear-gradient(to right, transparent, theme('colors.temple-gold'), transparent);
+            width: 80%;
+            margin: 20px auto;
+        }
+
+        /* Button hover effect */
+        .take-me-there {
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .take-me-there:hover {
+            transform: scale(1.05); /* Zoom effect */
+            box-shadow: 0 15px 25px rgba(255, 153, 51, 0.6);
+            background-color: theme('colors.marigold');
+            color: theme('colors.deep-red');
+        }
+
+        /* Ornate card styling */
+        .ornate-card {
+            border: 4px solid theme('colors.saffron');
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        .ornate-card::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border: 2px dashed theme('colors.marigold');
+            border-radius: 1rem;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        
+        /* === NEW ROAD ANIMATION CSS === */
+        #road-overlay {
+            position: fixed;
+            top: 0;
+            left: 0.5rem; /* Moved slightly inward for visibility */
+            height: 100vh;
+            width: 80px; 
+            z-index: 50; /* Increased Z-index to ensure visibility */
+            pointer-events: none; 
+        }
+
+        #car {
+            position: absolute;
+            left: 20px; /* Base position on the road */
+            top: 0;
+            transition: transform 0.05s linear; 
+            will-change: transform;
+            font-size: 2.5rem; 
+            line-height: 1;
+        }
+
+        #house {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            font-size: 3rem; 
+            line-height: 1;
+        }
+        
+        /* CSS for the curvy road line - HIGH CONTRAST */
+        #road-svg path {
+            /* Basic styling directly on the path for robustness */
+            stroke: #654321; /* Dark brown for strong contrast */
+            stroke-width: 10; /* Thicker road */
+            stroke-dasharray: 10 5; /* Dashed line */
+            stroke-linecap: round; /* Rounded ends for dashes */
+
+            /* CSS enhancements for glow and animation */
+            filter: drop-shadow(0 0 8px #FFD700); /* Marigold glow shadow */
+            animation: road-flow 20s linear infinite; 
+        }
+        
+        @keyframes road-flow {
+            to {
+                stroke-dashoffset: -1000;
+            }
+        }
+        /* Hide the road on smaller screens to prevent cramping the content */
+        @media (max-width: 768px) {
+            #road-overlay {
+                display: none;
+            }
+        }
+
+        /* Adjust Vishnu image specifically */
+        .vishnu-image {
+            object-fit: contain; /* Ensures entire image is visible, no cropping */
+            height: 16rem; /* Increased height to give more space for the contained image */
+            width: 100%; /* Ensure it takes full width of its container */
+        }
+    </style>
+</head>
+<body class="bg-cream font-sans text-gray-800">
+
+    <!-- Fixed Road, Car, and Destination Overlay --><div id="road-overlay">
+        <!-- Curvy Road Path (SVG) --><svg id="road-svg" class="w-full h-full" viewBox="0 0 80 100" preserveAspectRatio="xMinYMin slice">
+            <path id="path-track" 
+                  d="M 40 0 C 70 20, 10 40, 40 60 S 70 80, 40 100" 
+                  fill="none" /> <!-- Removed stroke from here to rely on CSS and custom styles --></svg>
+        <!-- Car Icon --><div id="car">🚗</div>
+        <!-- House Icon (Will be hidden/shown by JS) --><div id="house" class="opacity-0 transition-opacity duration-500">🏠</div>
+    </div>
+
+
+    <!-- Language Toggle Button (Fixed Position) --><div class="fixed top-4 right-4 z-50">
+        <button id="lang-toggle" onclick="toggleLanguage()"
+            class="px-4 py-2 bg-saffron text-white rounded-full font-semibold shadow-lg hover:bg-ochre transition duration-300">
+            తెలుగు | English
+        </button>
+    </div>
+
+    <!-- Page Wrapper (Standard Vertical Scroll) --><div id="page-wrapper">
+        
+        <!-- Section 1: Welcome Entrance (Ganesha Invocation) --><section id="welcome" class="hero-background">
+            <div data-aos="zoom-in" data-aos-duration="1500" class="max-w-4xl w-full mx-auto p-8 md:p-16 bg-white/95 shadow-2xl rounded-3xl backdrop-blur-sm text-center">
+                
+                <!-- Ganesha Image --><img src="https://res.cloudinary.com/dfol7xlwr/image/upload/v1762026125/g_qgn2fq.jpg" 
+                    onerror="this.onerror=null; this.src='https://placehold.co/180x180/FFD700/8B4513?text=Om';" 
+                    alt="Lord Ganesha Invocation" 
+                    class="w-40 h-40 md:w-48 md:h-48 mx-auto rounded-full object-cover border-8 border-marigold shadow-2xl mb-8 transition duration-1000 transform hover:scale-105">
+                
+                <h1 data-i18n="h1_title" class="text-5xl sm:text-7xl font-serif text-deep-red mb-4 tracking-wider">
+                    Aarambha
+                </h1>
+                <p data-i18n="p_welcome_1" class="text-2xl sm:text-3xl text-saffron mb-8 font-light italic">
+                    Welcome to Our New Beginning!
+                </p>
+                <p data-i18n="p_welcome_2" class="text-xl text-ochre mb-10 font-medium">
+                    Join us in Celebrating Our New Home!
+                </p>
+                
+                <div data-aos="fade-up" data-aos-delay="1200" class="mt-10">
+                    <span data-i18n="nav_prompt" class="text-lg text-deep-red mt-1 block tracking-widest font-semibold">SCROLL DOWN FOR DETAILS</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Event and Venue Details (Vishnu Image) --><section id="details" class="bg-cream">
+            <div class="max-w-6xl mx-auto px-6 w-full">
+                
+                <div data-aos="fade-down" data-aos-once="true" class="text-center mb-16">
+                    <h2 data-i18n="h2_details" class="text-4xl md:text-5xl font-serif text-saffron mb-4 border-b-4 border-marigold inline-block px-6 pb-2">
+                        Divine Blessings & Festivities
+                    </h2>
+                    <p data-i18n="p_details_intro" class="text-xl mt-4 text-gray-700">We seek your presence and blessings on this auspicious day.</p>
+                </div>
+                
+                <div class="flex flex-col lg:flex-row gap-12 items-stretch">
+                    
+                    <!-- Left Column: Timings --><div data-aos="fade-right" data-aos-offset="200" data-aos-once="true" class="lg:w-1/2 w-full p-8 md:p-10 bg-white ornate-card rounded-2xl">
+                        <h3 data-i18n="h3_schedule" class="text-3xl font-serif text-deep-red mb-8 border-b pb-2 border-saffron/50">Ceremony Schedule</h3>
+                        
+                        <div class="space-y-8">
+                            <!-- Housewarming Ceremony --><div class="flex items-start">
+                                <div class="text-marigold text-3xl mr-5 font-bold">&#10022;</div> <!-- Decorative symbol --><div>
+                                    <p data-i18n="p_griha_title" class="text-2xl font-semibold text-ochre">Housewarming Ceremony (Griha Pravesh)</p>
+                                    <p data-i18n="p_griha_date" class="text-gray-700 text-lg mt-1"><strong>Friday, 07/11/2025</strong></p>
+                                    <p data-i18n="p_griha_time" class="text-deep-red text-xl font-extrabold mt-1">8:00 AM Onwards</p>
+                                </div>
+                            </div>
+
+                            <div class="decorative-line w-full !my-4"></div>
+
+                            <!-- Vratham --><div class="flex items-start">
+                                <div class="text-marigold text-3xl mr-5 font-bold">&#10022;</div> <!-- Decorative symbol --><div>
+                                    <p data-i18n="p_vratham_title" class="text-2xl font-semibold text-ochre">Sri Sathiyanarayana Vratham</p>
+                                    <p class="text-gray-700 text-lg mt-1">Following the Housewarming</p>
+                                    <p data-i18n="p_vratham_time" class="text-deep-red text-xl font-extrabold mt-1">9:00 AM</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Venue and Map --><div data-aos="fade-left" data-aos-offset="200" data-aos-once="true" class="lg:w-1/2 w-full p-8 md:p-10 bg-white ornate-card rounded-2xl">
+                        
+                        <!-- Lord Vishnu Image - Applied vishnu-image class --><img src="https://res.cloudinary.com/dfol7xlwr/image/upload/v1762026125/v_f1dcgd.jpg" 
+                            onerror="this.onerror=null; this.src='https://placehold.co/400x150/ADD8E6/000080?text=Divine+Blessing';" 
+                            alt="Lord Vishnu Blessing" 
+                            class="vishnu-image rounded-xl mb-8 shadow-inner border-2 border-saffron/70 transition duration-500 transform hover:scale-[1.01]">
+
+                        <h3 data-i18n="h3_venue" class="text-3xl font-serif text-deep-red mb-4 border-b pb-2 border-saffron/50">Venue Details</h3>
+                        <p data-i18n="p_venue_intro" class="text-xl font-semibold text-gray-700 mb-2">Our New Home at:</p>
+                        <p data-i18n="p_venue_address" class="text-lg text-gray-600 mb-8 italic">
+                            Kings School, Crees, Chittoor, AP, India
+                        </p>
+
+                        <!-- Take Me There Button --><a href="https://goo.gl/maps/hzz2TYmjQ1Vcb6eZ7" target="_blank" data-aos="flip-up" data-aos-delay="400" data-aos-once="true"
+                        class="take-me-there w-full inline-flex items-center justify-center px-10 py-4 text-xl font-bold text-white bg-saffron rounded-full transition duration-300 ease-in-out uppercase tracking-wider shadow-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-6 h-6 mr-3">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 6.6-7.5 11.25-7.5 11.25S4.5 17.1 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+                            </svg>
+                            <span data-i18n="btn_map">Take Me There</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Thank You Footer --><section id="thankyou" class="bg-deep-red">
+            <div class="max-w-4xl mx-auto px-6 w-full text-center" data-aos="fade-up" data-aos-once="true">
+                
+                <!-- Thank You Image --><img src="https://res.cloudinary.com/dfol7xlwr/image/upload/v1762026408/1363384_182850-OWW1L6-845_eop5rs.jpg" 
+                    onerror="this.onerror=null; this.src='https://placehold.co/120x120/A0522D/F0F8FF?text=Thanks';" 
+                    alt="Folded hands gesture for thank you" 
+                    class="w-24 h-24 mx-auto rounded-xl object-cover mb-8 border-4 border-marigold shadow-2xl transition duration-500 hover:rotate-3">
+                
+                <h2 data-i18n="h2_thankyou" class="text-5xl font-serif text-marigold mb-6">Thank You</h2>
+                <p data-i18n="p_thankyou_msg" class="text-2xl leading-relaxed font-light text-cream">
+                    We would be honoured by your presence and blessings as we make this house our home.
+                </p>
+            </div>
+        </section>
+
+    </div> <!-- End Page Wrapper --><!-- Load AOS Script and Initialize --><script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // --- Translation Data (Unchanged) ---
+        const translations = {
+            'en': {
+                'h1_title': 'Aarambha',
+                'p_welcome_1': 'Welcome to Our New Beginning!',
+                'p_welcome_2': 'Join us in Celebrating Our New Home!',
+                'nav_prompt': 'SCROLL DOWN FOR DETAILS',
+                'h2_details': 'Divine Blessings & Festivities',
+                'p_details_intro': 'We seek your presence and blessings on this auspicious day.',
+                'h3_schedule': 'Ceremony Schedule',
+                'p_griha_title': 'Housewarming Ceremony (Griha Pravesh)',
+                'p_griha_date': 'Friday, 07/11/2025',
+                'p_griha_time': '8:00 AM Onwards',
+                'p_vratham_title': 'Sri Sathiyanarayana Vratham',
+                'p_vratham_time': '9:00 AM',
+                'h3_venue': 'Venue Details',
+                'p_venue_intro': 'Our New Home at:',
+                'p_venue_address': 'Kings School, Crees, Chittoor, AP, India',
+                'btn_map': 'Take Me There',
+                'h2_thankyou': 'Thank You',
+                'p_thankyou_msg': 'We would be honoured by your presence and blessings as we make this house our home.',
+                'toggle_label': 'తెలుగు | English'
+            },
+            'te': {
+                'h1_title': 'ఆరంభ',
+                'p_welcome_1': 'మా కొత్త ప్రారంభానికి స్వాగతం!',
+                'p_welcome_2': 'మా కొత్త ఇంటి వేడుకలో మాతో చేరండి!',
+                'nav_prompt': 'వివరాల కోసం క్రిందికి స్క్రోల్ చేయండి',
+                'h2_details': 'దైవ ఆశీస్సులు & ఉత్సవాలు',
+                'p_details_intro': 'ఈ శుభ దినాన మీ ఉనికిని మరియు ఆశీస్సులను మేము కోరుకుంటున్నాము.',
+                'h3_schedule': 'వేడుకల షెడ్యూల్',
+                'p_griha_title': 'గృహ ప్రవేశ వేడుక (గృహ ప్రవేశం)',
+                'p_griha_date': 'శుక్రవారం, 07/11/2025',
+                'p_griha_time': 'ఉదయం 8:00 గంటల నుండి',
+                'p_vratham_title': 'శ్రీ సత్యనారాయణ వ్రతం',
+                'p_vratham_time': 'ఉదయం 9:00 గంటలకు',
+                'h3_venue': 'వేదిక వివరాలు',
+                'p_venue_intro': 'మా కొత్త ఇల్లు:',
+                'p_venue_address': 'కింగ్స్ స్కూల్, క్రీస్, చిత్తూరు, AP, ఇండియా',
+                'btn_map': 'అక్కడికి నన్ను తీసుకెళ్లండి',
+                'h2_thankyou': 'ధన్యవాదాలు',
+                'p_thankyou_msg': 'ఈ ఇంటిని మా ఇల్లుగా చేసుకుంటున్నప్పుడు మీ ఉనికి మరియు ఆశీస్సులతో మేము గౌరవించబడతాము.',
+                'toggle_label': 'English | తెలుగు'
+            }
+        };
+
+        let currentLang = 'en'; 
+
+        function updateLanguage(lang) {
+            const elements = document.querySelectorAll('[data-i18n]');
+            elements.forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang] && translations[lang][key]) {
+                    el.textContent = translations[lang][key];
+                }
+            });
+            document.getElementById('lang-toggle').textContent = translations[lang]['toggle_label'];
+        }
+
+        window.toggleLanguage = function() {
+            currentLang = currentLang === 'en' ? 'te' : 'en';
+            document.body.dataset.lang = currentLang;
+            updateLanguage(currentLang);
+        }
+        
+        // --- Scroll Animation Logic ---
+        const car = document.getElementById('car');
+        const house = document.getElementById('house');
+        const houseTopOffset = 50; // Offset the car stops slightly before the house.
+
+        function updateCarPosition() {
+            if (!car || !house) return;
+
+            // Calculate current scroll position and total scrollable distance
+            const scrollY = window.scrollY;
+            const documentHeight = document.documentElement.scrollHeight - window.innerHeight;
+            
+            // Percentage scrolled (0.0 to 1.0)
+            const scrollPercentage = documentHeight > 0 ? (scrollY / documentHeight) : 0;
+            
+            // --- Car Movement Calculation ---
+            
+            // 1. Vertical Movement: Car moves from top (0) to bottom of the viewport (innerHeight)
+            // Ensure the car stops exactly at the House position at 100% scroll
+            const carVerticalPosition = scrollPercentage * (window.innerHeight - car.offsetHeight - houseTopOffset);
+            
+            // 2. Horizontal Curve Simulation: Use Math.sin for a continuous wave motion
+            // Multiplier 4 gives 2 full cycles (left-right-left-right) down the page
+            const curveAmplitude = 15; // Max movement left or right in pixels
+            const carHorizontalOffset = Math.sin(scrollPercentage * Math.PI * 4) * curveAmplitude;
+            
+            // 3. Apply Transform
+            car.style.transform = `translateY(${carVerticalPosition}px) translateX(${carHorizontalOffset}px) rotate(0deg)`;
+
+            // --- House/Destination Visibility ---
+            if (scrollPercentage >= 0.98) {
+                // Show the house when near the bottom
+                house.style.opacity = 1;
+            } else {
+                house.style.opacity = 0;
+            }
+        }
+
+        // --- Initialization ---
+        document.addEventListener("DOMContentLoaded", () => {
+            AOS.init({
+                duration: 1200, 
+                once: false, 
+                easing: 'ease-out-back', 
+            });
+            
+            // Set up language
+            document.body.dataset.lang = 'en';
+            updateLanguage('en');
+
+            // Initialize and bind scroll listener for car movement
+            updateCarPosition(); 
+            window.addEventListener('scroll', updateCarPosition);
+            window.addEventListener('resize', updateCarPosition); // Recalculate on resize
+        });
+    </script>
+</body>
+</html>
